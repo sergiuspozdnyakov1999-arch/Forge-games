@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Эпоха Кузнеца</title>
+<style>
+*{box-sizing:border-box;font-family:sans-serif;user-select:none}
+body{margin:0;background:#0f172a;color:#f8fafc;padding-bottom:70px}
+.top{background:#020617;padding:12px;position:sticky;top:0;z-index:10;border-bottom:1px solid #1e293b}
+.row{display:flex;justify-content:space-between;align-items:center}
+.badge{background:#f59e0b;color:#000;font-weight:700;padding:3px 10px;border-radius:10px;font-size:.8rem}
+.res{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.rbox{background:#1e293b;padding:6px;border-radius:8px;text-align:center;font-size:.85rem}
+.arena{background:#1e293b;margin:10px;padding:12px;border-radius:14px;text-align:center}
+.fighters{display:flex;justify-content:space-around;align-items:center;margin-top:8px}
+.av{font-size:2.4rem}
+.bar{height:8px;background:#020617;border-radius:4px;overflow:hidden;margin-top:4px;width:110px}
+.fill{height:100%;background:#22c55e}
+.efill{background:#ef4444}
+.box{max-width:560px;margin:0 auto;padding:0 10px}
+.card{background:#1e293b;border-radius:14px;padding:12px;margin-bottom:10px}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.slot{background:#0f172a;border:2px solid #475569;border-radius:10px;padding:8px;text-align:center;font-size:.75rem}
+.r0{border-color:#64748b}.r1{border-color:#22c55e}.r2{border-color:#38bdf8}.r3{border-color:#c084fc}.r4{border-color:#f59e0b}
+.fbtn{width:100%;padding:14px;background:#f59e0b;border:0;border-radius:12px;color:#000;font-weight:700;font-size:1rem;cursor:pointer}
+.fbtn:disabled{opacity:.4}
+.drop{background:#020617;border:2px solid #f59e0b;border-radius:12px;padding:10px;margin-top:10px;display:none}
+.btns{display:flex;gap:8px;margin-top:8px}
+.btn{flex:1;padding:10px;border:0;border-radius:8px;font-weight:700;cursor:pointer}
+.beq{background:#22c55e;color:#000}
+.bsl{background:#334155;color:#fff}
+.bup{background:#38bdf8;color:#000;padding:8px 12px;border:0;border-radius:8px;font-weight:700;cursor:pointer}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#020617;display:flex;border-top:1px solid #1e293b}
+.nitem{flex:1;text-align:center;padding:12px;color:#94a3b8;font-weight:700;font-size:.85rem;cursor:pointer}
+.nitem.act{color:#f59e0b}
+.trow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #334155}
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#020617;border:1px solid #f59e0b;padding:8px 14px;border-radius:16px;font-size:.8rem;display:none;z-index:20}
+</style>
+</head>
+<body>
+<div class="top">
+<div class="row"><span class="badge" id="era">Эпоха 1: Каменный век</span><span>Мощь: <b id="pwr">15</b></span></div>
+<div class="res">
+<div class="rbox">🔨 <b id="ham">10/10</b></div>
+<div class="rbox">🪙 <b id="gld" style="color:#fbbf24">50</b></div>
+<div class="rbox">🧪 <b id="flk" style="color:#38bdf8">0</b></div>
+</div>
+</div>
+<div class="arena">
+<div style="font-size:.8rem;color:#94a3b8">Волна <b id="wav" style="color:#fff">1</b> — <span id="enm">Слизень</span></div>
+<div class="fighters">
+<div><div class="av">🧔</div><div class="bar"><div class="fill" id="hhp" style="width:100%"></div></div><div style="font-size:.7rem" id="hhpt">100/100</div></div>
+<b>VS</b>
+<div><div class="av" id="eav">👾</div><div class="bar"><div class="fill efill" id="ehp" style="width:100%"></div></div><div style="font-size:.7rem" id="ehpt">40/40</div></div>
+</div>
+</div>
+<div class="box">
+<div id="p1">
+<div class="card">
+<div class="slots">
+<div class="slot r0" id="sw">⚔️<br><b id="wn">Меч ур.1</b><br><span id="ws">Атака +5</span></div>
+<div class="slot r0" id="sa">🛡️<br><b id="an">Броня ур.1</b><br><span id="as">HP +50</span></div>
+<div class="slot r0" id="sh">🪖<br><b id="hn">Шлем ур.1</b><br><span id="hs">HP +30</span></div>
+</div>
+<button class="fbtn" id="fbtn" onclick="forge()">🔥 ВЫКОВАТЬ (1 🔨)</button>
+<div class="drop" id="dbox">
+<div class="row"><b id="dtit">Предмет</b><span id="drar">Обычный</span></div>
+<div id="ddif" style="font-size:.85rem;margin-top:4px"></div>
+<div class="btns">
+<button class="btn beq" onclick="equip()">✅ Надеть</button>
+<button class="btn bsl" id="bsell" onclick="sell()">🪙 Продать</button>
+</div>
+</div>
+</div>
+<div class="card row">
+<div><b>⚒️ Кузница ур.<span id="flvl">1</span></b><div style="font-size:.75rem;color:#94a3b8">Выше уровень и редкость</div></div>
+<button class="bup" id="bupf" onclick="upForge()">100 🪙</button>
+</div>
+</div>
+<div id="p2" style="display:none">
+<div class="card">
+<div class="trow"><div><b>Запас молотов (+5)</b><br><small>Ур.<span id="tc">0</span></small></div><button class="bup" id="btc" onclick="buy('cap')">10 🧪</button></div>
+<div class="trow"><div><b>Крит-удар (+5%)</b><br><small>Ур.<span id="tr">0</span></small></div><button class="bup" id="btr" onclick="buy('crit')">15 🧪</button></div>
+<div class="trow" style="border:0"><div><b>Золото (+20%)</b><br><small>Ур.<span id="tg">0</span></small></div><button class="bup" id="btg" onclick="buy('gold')">20 🧪</button></div>
+</div>
+<div class="card">
+<b style="color:#f59e0b">🚀 Прорыв в новую эпоху</b>
+<div style="font-size:.8rem;color:#94a3b8;margin:6px 0">Усиливает снаряжение в 3 раза</div>
+<button class="fbtn" id="bera" onclick="nextEra()">Следующая эпоха (1000 🪙)</button>
+</div>
+</div>
+</div>
+<div class="nav">
+<div class="nitem act" id="n1" onclick="tab(1)">🔨 Кузница</div>
+<div class="nitem" id="n2" onclick="tab(2)">🧪 Технологии</div>
+</div>
+<div class="toast" id="tst"></div>
+<script>
+var eras=[
+{n:'Эпоха 1: Каменный век',m:1,c:1000,e:['Слизень','Кабан','Тигр','Шаман'],s:['👾','🐗','🐅','👹']},
+{n:'Эпоха 2: Бронзовый век',m:3,c:8000,e:['Разбойник','Копейщик','Минотавр','Вождь'],s:['🗡️','🛡️','🐂','👑']},
+{n:'Эпоха 3: Железный век',m:10,c:50000,e:['Наемник','Рыцарь','Голем','Король'],s:['⚔️','🤺','🗿','🤴']},
+{n:'Эпоха 4: Эпоха Пара',m:35,c:300000,e:['Автоматон','Паровоз','Алхимик','Архитектор'],s:['🤖','🚂','🧙','🦾']}
+];
+var rars=[{n:'Обычный',m:1,c:'r0'},{n:'Необычный',m:1.4,c:'r1'},{n:'Редкий',m:2,c:'r2'},{n:'Эпический',m:3,c:'r3'},{n:'Легендарный',m:4.5,c:'r4'}];
+var st={era:0,ham:10,gld:50,flk:0,flvl:1,wav:1,cap:0,crit:0,bon:0,wl:1,wr:0,wv:5,al:1,ar:0,av:50,hl:1,hr:0,hv:30};
+try{var sv=localStorage.getItem('fm_v3');if(sv)st=JSON.parse(sv);}catch(e){}
+var drop=null,hhp=100,ehp=40,emhp=40;
+
+function save(){try{localStorage.setItem('fm_v3',JSON.stringify(st));}catch(e){}}
+function msg(t){var x=document.getElementById('tst');x.textContent=t;x.style.display='block';setTimeout(function(){x.style.display='none';},1800);}
+function maxH(){return 10+(st.cap*5);}
+function mHp(){return 20+st.av+st.hv;}
+
+function spawn(){
+var e=eras[Math.min(st.era,3)],i=(st.wav-1)%4,b=(st.wav%5===0);
+emhp=Math.round(35*Math.pow(1.22,st.wav-1)*e.m*(b?2.2:1));ehp=emhp;
+document.getElementById('wav').textContent=st.wav+(b?' БОСС':'');
+document.getElementById('enm').textContent=e.e[i];
+document.getElementById('eav').textContent=e.s[i];
+}
+
+function forge(){
+if(st.ham<1){msg('Нет молотов!');return;}
+if(drop)sell();
+st.ham--;
+var ts=['w','a','h'],t=ts[Math.floor(Math.random()*3)];
+var lv=Math.max(1,st.flvl+Math.floor(Math.random()*3)-1);
+var rl=(Math.random()*100)+(st.flvl*2),r=0;
+if(rl>115)r=4;else if(rl>95)r=3;else if(rl>75)r=2;else if(rl>45)r=1;
+var em=eras[Math.min(st.era,3)].m;
+var bs=(t==='w')?5:(t==='a'?45:28);
+var val=Math.round(bs*Math.pow(1.18,lv-1)*rars[r].m*em);
+var sl=Math.round(10*lv*(r+1)*em);
+drop={t:t,lv:lv,r:r,val:val,sl:sl};
+var nm={w:'Меч',a:'Броня',h:'Шлем'},old=st[t+'v'],df=val-old;
+document.getElementById('dbox').style.display='block';
+document.getElementById('dtit').textContent=nm[t]+' ур.'+lv;
+document.getElementById('drar').textContent=rars[r].n;
+document.getElementById('ddif').textContent=(t==='w'?'Атака: ':'HP: ')+val+' ('+(df>=0?'+'+df:df)+')';
+document.getElementById('bsell').textContent='🪙 Продать (+'+sl+')';
+ui();save();
+}
+
+function equip(){
+if(!drop)return;
+st[drop.t+'l']=drop.lv;st[drop.t+'r']=drop.r;st[drop.t+'v']=drop.val;
+hhp=mHp();drop=null;document.getElementById('dbox').style.display='none';
+msg('Надето!');ui();save();
+}
+
+function sell(){
+if(!drop)return;
+var bn=Math.round(drop.sl*(1+(st.bon*0.2)));
+st.gld+=bn;drop=null;document.getElementById('dbox').style.display='none';
+msg('+'+bn+' золота');ui();save();
+}
+
+function upForge(){
+var c=Math.round(100*Math.pow(1.55,st.flvl-1));
+if(st.gld<c){msg('Нужно '+c+' золота');return;}
+st.gld-=c;st.flvl++;msg('Кузница ур.'+st.flvl);ui();save();
+}
+
+function buy(k){
+var key=(k==='gold')?'bon':k;
+var b=(key==='cap')?10:(key==='crit'?15:20),c=Math.round(b*Math.pow(1.6,st[key]));
+if(st.flk<c){msg('Мало колб!');return;}
+st.flk-=c;st[key]++;msg('Изучено!');ui();save();
+}
+
+function nextEra(){
+if(st.era>=3){msg('Макс. эпоха!');return;}
+var c=eras[st.era].c;
+if(st.gld<c){msg('Нужно '+c+' золота');return;}
+st.gld-=c;st.era++;st.wav=1;spawn();msg('Новая эпоха!');ui();save();
+}
+
+function tab(n){
+document.getElementById('p1').style.display=(n===1)?'block':'none';
+document.getElementById('p2').style.display=(n===2)?'block':'none';
+document.getElementById('n1').className=(n===1)?'nitem act':'nitem';
+document.getElementById('n2').className=(n===2)?'nitem act':'nitem';
+}
+
+function ui(){
+var e=eras[Math.min(st.era,3)];
+document.getElementById('era').textContent=e.n;
+document.getElementById('pwr').textContent=st.wv+Math.round(mHp()/5);
+document.getElementById('ham').textContent=st.ham+'/'+maxH();
+document.getElementById('gld').textContent=st.gld;
+document.getElementById('flk').textContent=st.flk;
+document.getElementById('wn').textContent='Меч ур.'+st.wl;
+document.getElementById('ws').textContent='Атака +'+st.wv;
+document.getElementById('sw').className='slot '+rars[st.wr].c;
+document.getElementById('an').textContent='Броня ур.'+st.al;
+document.getElementById('as').textContent='HP +'+st.av;
+document.getElementById('sa').className='slot '+rars[st.ar].c;
+document.getElementById('hn').textContent='Шлем ур.'+st.hl;
+document.getElementById('hs').textContent='HP +'+st.hv;
+document.getElementById('sh').className='slot '+rars[st.hr].c;
+document.getElementById('flvl').textContent=st.flvl;
+document.getElementById('bupf').textContent=Math.round(100*Math.pow(1.55,st.flvl-1))+' 🪙';
+document.getElementById('fbtn').disabled=(st.ham<1);
+document.getElementById('tc').textContent=st.cap;
+document.getElementById('btc').textContent=Math.round(10*Math.pow(1.6,st.cap))+' 🧪';
+document.getElementById('tr').textContent=st.crit;
+document.getElementById('btr').textContent=Math.round(15*Math.pow(1.6,st.crit))+' 🧪';
+document.getElementById('tg').textContent=st.bon;
+document.getElementById('btg').textContent=Math.round(20*Math.pow(1.6,st.bon))+' 🧪';
+var be=document.getElementById('bera');
+if(st.era<3){be.textContent='Открыть: '+eras[st.era+1].n+' ('+e.c+' 🪙)';}else{be.textContent='Макс. эпоха';be.disabled=true;}
+var mh=mHp();
+document.getElementById('hhp').style.width=Math.max(0,Math.min(100,(hhp/mh)*100))+'%';
+document.getElementById('hhpt').textContent=Math.max(0,Math.round(hhp))+'/'+mh;
+document.getElementById('ehp').style.width=Math.max(0,Math.min(100,(ehp/emhp)*100))+'%';
+document.getElementById('ehpt').textContent=Math.max(0,Math.round(ehp))+'/'+emhp;
+}
+
+setInterval(function(){
+var cr=(Math.random()*100)<(st.crit*5);
+ehp-=st.wv*(cr?2:1);
+if(ehp<=0){
+var em=eras[Math.min(st.era,3)].m;
+st.gld+=Math.round((8+st.wav*3)*em*(1+(st.bon*0.2)));
+st.flk+=(st.wav%3===0)?2:1;
+if(st.wav%5===0&&st.ham<maxH()){st.ham=Math.min(maxH(),st.ham+2);msg('Босс побежден! +2 🔨');}
+st.wav++;hhp=Math.min(mHp(),hhp+(mHp()*0.25));spawn();save();
+}else{
+hhp-=Math.round(emhp*0.14);
+if(hhp<=0){hhp=mHp();st.wav=Math.max(1,st.wav-1);spawn();msg('Откат на волну '+st.wav);}
+}
+ui();
+},1000);
+
+setInterval(function(){if(st.ham<maxH()){st.ham++;ui();save();}},4000);
+hhp=mHp();spawn();ui();
+</script>
+</body>
+</html>
